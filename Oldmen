@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#1e5a3a">
+    <title>Old Men Play - Wieze Puntenteller</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e5a3a 0%, #0f3b24 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 12px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 100%;
+            background: rgba(255,248,225,0.95);
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            padding: 16px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin: 0 0 4px 0;
+            background: linear-gradient(135deg, #f5e7c8, #d4af37);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            text-align: center;
+            color: #2c2b28;
+            font-size: 0.75rem;
+            margin-bottom: 16px;
+        }
+
+        /* Reserve spelers overzicht */
+        .reserve-overview {
+            background: #2c2a24;
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .reserve-title {
+            color: #ffd966;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .reserve-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .reserve-card {
+            background: #3b362c;
+            border-radius: 16px;
+            padding: 8px 16px;
+            text-align: center;
+            min-width: 80px;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .reserve-card.active {
+            background: #2c7a4d;
+            border: 2px solid #ffd966;
+        }
+
+        .reserve-card.reserve {
+            background: #aa8866;
+            opacity: 0.7;
+        }
+
+        .reserve-name {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #ffde9c;
+        }
+
+        .reserve-status {
+            font-size: 0.65rem;
+            color: #fff;
+        }
+
+        /* Spelers grid */
+        .players-scroll {
+            overflow-x: auto;
+            margin-bottom: 16px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .players-grid {
+            display: flex;
+            gap: 10px;
+            min-width: min-content;
+            padding: 4px 2px;
+        }
+
+        .player-card {
+            background: #fffef7;
+            border-radius: 20px;
+            padding: 10px 8px;
+            text-align: center;
+            min-width: 130px;
+            width: 130px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            border: 2px solid #eedd99;
+        }
+
+        .player-card.reserve {
+            background: #e8e0d0;
+            border-color: #aa8866;
+            opacity: 0.8;
+        }
+
+        .player-name {
+            font-size: 1rem;
+            font-weight: bold;
+            background: #2d2b26;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 30px;
+            color: #ffde9c;
+            margin-top: -18px;
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .player-score-small {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #2c7a4d;
+            margin: 4px 0;
+        }
+
+        /* Ronde panel */
+        .round-panel {
+            background: #2c2a24;
+            border-radius: 24px;
+            padding: 14px;
+            margin: 16px 0;
+        }
+
+        .round-title {
+            color: #ffd966;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .winner-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .winner-btn {
+            background: #3b362c;
+            color: #ffde9c;
+            border: 2px solid #b8860b;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .winner-btn.selected {
+            background: #d4af37;
+            color: #2c2b28;
+            border-color: #ffd700;
+            font-weight: bold;
+        }
+
+        .points-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin: 12px 0;
+        }
+
+        .point-btn {
+            background: #3b362c;
+            color: #ffde9c;
+            border: 2px solid #b8860b;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 55px;
+        }
+
+        .point-btn.selected {
+            background: #d4af37;
+            color: #2c2b28;
+            border-color: #ffd700;
+        }
+
+        .points-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .points-input input {
+            width: 100px;
+            padding: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            border-radius: 40px;
+            border: 2px solid #c2a15b;
+            background: #fef5e6;
+            font-weight: bold;
+        }
+
+        .submit-round {
+            background: #2c7a4d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* HUIDIG SPEL - Gedetailleerde historiek */
+        .current-game-detail {
+            background: #2c2a24;
+            border-radius: 20px;
+            padding: 12px;
+            margin: 16px 0;
+        }
+
+        .detail-title {
+            color: #ffd966;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .rounds-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .rounds-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+        }
+
+        .rounds-table th, .rounds-table td {
+            border: 1px solid #b8860b;
+            padding: 6px 4px;
+            text-align: center;
+            color: #f0e6d2;
+        }
+
+        .rounds-table th {
+            background: #3b362c;
+            color: #ffd966;
+            font-weight: bold;
+        }
+
+        .rounds-table td {
+            background: #1e1c17;
+        }
+
+        .delete-round-btn {
+            background: #881c1c;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            cursor: pointer;
+        }
+
+        .total-row {
+            background: #5a4a2e !important;
+            font-weight: bold;
+        }
+
+        /* Overzicht per speeldag (zelfde layout als huidig spel) */
+        .game-sessions-overview {
+            background: #2c2a24;
+            border-radius: 20px;
+            padding: 12px;
+            margin: 16px 0;
+        }
+
+        .sessions-title {
+            color: #ffd966;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .session-item {
+            background: #1e1c17;
+            border-radius: 16px;
+            padding: 12px;
+            border-left: 4px solid #d4af37;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #b8860b;
+        }
+
+        .session-name {
+            font-weight: bold;
+            color: #ffd966;
+            font-size: 1rem;
+        }
+
+        .delete-session {
+            background: #881c1c;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .session-totals {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .session-total {
+            background: #3b362c;
+            padding: 6px 10px;
+            border-radius: 12px;
+            flex: 1;
+            text-align: center;
+            min-width: 70px;
+        }
+
+        .session-total-name {
+            font-size: 0.7rem;
+            color: #ffde9c;
+        }
+
+        .session-total-score {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f7d44a;
+        }
+
+        /* Eindtotaal alle speeldagen */
+        .grand-total {
+            background: #d4af37;
+            border-radius: 20px;
+            padding: 12px;
+            margin: 16px 0;
+            text-align: center;
+        }
+
+        .grand-total-title {
+            font-weight: bold;
+            color: #2c2b28;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .grand-total-scores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .grand-total-item {
+            background: #2c2b28;
+            padding: 6px 12px;
+            border-radius: 20px;
+            min-width: 80px;
+        }
+
+        .grand-total-name {
+            font-size: 0.7rem;
+            color: #ffde9c;
+        }
+
+        .grand-total-score {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffd966;
+        }
+
+        .global-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn-global {
+            background: #2b2b2b;
+            color: #ffd966;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .btn-newgame {
+            background: #d4af37;
+            color: #2c2b28;
+        }
+
+        .history-panel {
+            background: #2c2a24e0;
+            border-radius: 20px;
+            padding: 10px;
+            margin-top: 12px;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.7rem;
+            background: #1e1c17;
+            padding: 6px;
+            border-radius: 16px;
+        }
+
+        .history-entry {
+            border-left: 3px solid #ffb347;
+            padding: 4px 6px;
+            margin: 3px 0;
+            background: #3b362c;
+            border-radius: 10px;
+            color: #f0e6d2;
+        }
+
+        button {
+            cursor: pointer;
+            transition: transform 0.05s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.6rem;
+            margin-top: 12px;
+            color: #403a2b;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <h1>♠️ OLD MEN PLAY ♥️</h1>
+    <div class="sub">Wieze Puntenteller · Eerlijke telling</div>
+
+    <!-- Reserve spelers overzicht (klikbaar) -->
+    <div class="reserve-overview">
+        <div class="reserve-title">👥 KLIK OP SPELER OM RESERVE TE MAKEN</div>
+        <div class="reserve-grid" id="reserveGrid"></div>
+    </div>
+
+    <!-- Huidige scores per speler -->
+    <div class="players-scroll">
+        <div class="players-grid" id="playersGrid"></div>
+    </div>
+
+    <!-- Ronde invoer -->
+    <div class="round-panel">
+        <div class="round-title">🎲 NIEUWE RONDE</div>
+        <div class="winner-selector" id="winnerSelector"></div>
+        
+        <div class="points-buttons" id="pointsButtons">
+            <button class="point-btn" data-points="2">2</button>
+            <button class="point-btn" data-points="3">3</button>
+            <button class="point-btn" data-points="4">4</button>
+            <button class="point-btn" data-points="5">5</button>
+            <button class="point-btn" data-points="6">6</button>
+        </div>
+        
+        <div class="points-input">
+            <input type="number" id="pointsInput" placeholder="Of handmatig" value="10">
+        </div>
+        
+        <button id="submitRoundBtn" class="submit-round">✅ Verwerk ronde</button>
+        <div style="font-size: 0.65rem; text-align: center; color: #c2a15b; margin-top: 8px;">
+            💡 1 winnaar → andere 3 spelers -X/3 &nbsp;|&nbsp; 2 winnaars → andere 2 spelers -X
+        </div>
+    </div>
+
+    <!-- HUIDIG SPEL - Gedetailleerde ronde historiek (punten per ronde, NIET cumulatief) -->
+    <div class="current-game-detail">
+        <div class="detail-title">📊 HUIDIG SPEL - PUNTEN PER RONDE</div>
+        <div class="rounds-table-wrapper">
+            <table class="rounds-table" id="currentGameTable">
+                <thead id="currentGameHeader">
+                    <tr>
+                        <th>Ronde</th>
+                        <th colspan="5">Punten deze ronde</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="currentGameBody">
+                    <tr><td colspan="7" style="text-align:center;">Geen rondes</td></tr>
+                </tbody>
+                <tfoot id="currentGameFooter"></tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- OVERZICHT PER SPEELDAG (zelfde layout als huidig spel) -->
+    <div class="game-sessions-overview">
+        <div class="sessions-title">📅 HISTORIEK PER SPEELDAG (TOTALEN)</div>
+        <div id="sessionsList" class="sessions-list"></div>
+    </div>
+
+    <!-- EINDTOTAAL ALLE SPEELDAGEN -->
+    <div class="grand-total" id="grandTotal">
+        <div class="grand-total-title">🏆 EINDTOTAAL ALLE SPEELDAGEN</div>
+        <div class="grand-total-scores" id="grandTotalScores"></div>
+    </div>
+
+    <div class="global-controls">
+        <button id="newGameBtn" class="btn-global btn-newgame">🆕 Nieuw spel (S+)</button>
+        <button id="clearHistoryBtn" class="btn-global">🗑️ Wis actiehistoriek</button>
+    </div>
+
+    <div class="history-panel">
+        <div class="detail-title">📜 ACTIE GESCHIEDENIS</div>
+        <div id="historyList" class="history-list">Geen acties</div>
+    </div>
+    <footer>✔️ Reserve doet niet mee • Totaal ronde = 0 • Ronde kan verwijderd worden</footer>
+</div>
+
+<script>
+    // ===================== SPELERS =====================
+    const PLAYER_NAMES = ["Dirk", "Erik", "W A", "W DP", "Wim"];
+    
+    let players = [];
+    let currentGame = null;  // { id, sessionNumber, rounds[], startScores }
+    let completedGames = [];  // afgesloten spellen
+    let historyLog = [];
+    let selectedWinnerIds = [];
+    let nextId = 1;
+    let selectedPoints = 10;
+    let nextSessionNumber = 1;
+    
+    // ===================== LOCAL STORAGE =====================
+    function saveToStorage() {
+        const data = {
+            players: players.map(p => ({
+                id: p.id,
+                name: p.name,
+                score: p.score,
+                isReserve: p.isReserve,
+                originalIndex: p.originalIndex
+            })),
+            currentGame: currentGame,
+            completedGames: completedGames,
+            historyLog: historyLog,
+            nextId: nextId,
+            nextSessionNumber: nextSessionNumber
+        };
+        localStorage.setItem('oldMenPlayV3', JSON.stringify(data));
+    }
+    
+    function loadFromStorage() {
+        const saved = localStorage.getItem('oldMenPlayV3');
+        if (!saved) return false;
+        try {
+            const data = JSON.parse(saved);
+            if (data.players && data.players.length === 5) {
+                players = data.players;
+                currentGame = data.currentGame;
+                completedGames = data.completedGames || [];
+                historyLog = data.historyLog || [];
+                nextId = data.nextId || 6;
+                nextSessionNumber = data.nextSessionNumber || 1;
+                
+                if (!currentGame) {
+                    startNewGameSession();
+                }
+                return true;
+            }
+        } catch(e) {}
+        return false;
+    }
+    
+    // ===================== NIEUWE SPELSESSIE =====================
+    function startNewGameSession() {
+        // Sla huidig spel op in completedGames als er rondes zijn
+        if (currentGame && currentGame.rounds.length > 0) {
+            const totals = players.map(p => p.score);
+            completedGames.unshift({
+                id: currentGame.id,
+                sessionNumber: currentGame.sessionNumber,
+                totals: totals,
+                playerNames: [...PLAYER_NAMES],
+                isReserves: players.map(p => p.isReserve)
+            });
+        }
+        
+        currentGame = {
+            id: Date.now(),
+            sessionNumber: nextSessionNumber++,
+            rounds: [],
+            startScores: [0, 0, 0, 0, 0]
+        };
+        
+        // Reset scores
+        for (let p of players) {
+            p.score = 0;
+        }
+        selectedWinnerIds = [];
+        
+        renderAll();
+        saveToStorage();
+        addHistoryEntry(`🆕 Nieuwe sessie gestart: S${currentGame.sessionNumber}`);
+    }
+    
+    // ===================== RONDE VERWERKEN =====================
+    function processRound() {
+        const activePlayers = players.filter(p => !p.isReserve);
+        
+        if (activePlayers.length < 2) {
+            alert("Minstens 2 actieve spelers nodig!");
+            return false;
+        }
+        
+        if (selectedWinnerIds.length === 0 || selectedWinnerIds.length > 2) {
+            alert("Selecteer 1 of 2 winnaars!");
+            return false;
+        }
+        
+        const validWinners = selectedWinnerIds.filter(id => {
+            const p = players.find(p => p.id === id);
+            return p && !p.isReserve;
+        });
+        
+        if (validWinners.length !== selectedWinnerIds.length) {
+            alert("Winnaar is reserve!");
+            return false;
+        }
+        
+        let winnerPoints = selectedPoints;
+        if (isNaN(winnerPoints) || winnerPoints <= 0) {
+            alert("Voer een geldig positief getal in!");
+            return false;
+        }
+        
+        const winnerCount = validWinners.length;
+        const loserCount = activePlayers.length - winnerCount;
+        
+        let loserPoints;
+        if (winnerCount === 1) {
+            loserPoints = -Math.floor(winnerPoints / 3);
+        } else {
+            loserPoints = -winnerPoints;
+        }
+        
+        // Bereken delta's
+        const deltas = players.map(p => {
+            if (p.isReserve) return 0;
+            if (validWinners.includes(p.id)) return winnerPoints;
+            return loserPoints;
+        });
+        
+        let totalDelta = deltas.reduce((a,b) => a + b, 0);
+        if (totalDelta !== 0 && winnerCount === 1) {
+            const firstLoserIndex = players.findIndex(p => !p.isReserve && !validWinners.includes(p.id));
+            if (firstLoserIndex !== -1) {
+                deltas[firstLoserIndex] -= totalDelta;
+            }
+        }
+        
+        // Sla ronde op in current game (alleen de punten van deze ronde, niet cumulatief)
+        const roundNumber = currentGame.rounds.length + 1;
+        const roundPoints = [...deltas];  // Dit zijn de punten van deze ronde
+        
+        currentGame.rounds.push({
+            roundNumber: roundNumber,
+            winnerNames: validWinners.map(id => players.find(p => p.id === id).name),
+            winnerPoints: winnerPoints,
+            loserPoints: loserPoints,
+            roundPoints: [...roundPoints]  // Alleen punten van deze ronde
+        });
+        
+        // Pas scores aan
+        for (let i = 0; i < players.length; i++) {
+            players[i].score += deltas[i];
+        }
+        
+        // Logboek
+        const winnerNames = validWinners.map(id => players.find(p => p.id === id).name).join(", ");
+        const loserNames = activePlayers.filter(p => !validWinners.includes(p.id)).map(p => p.name).join(", ");
+        addHistoryEntry(`🏆 R${roundNumber} (S${currentGame.sessionNumber}): ${winnerNames} +${winnerPoints} | ${loserNames} ${loserPoints}pt`);
+        
+        // Reset selectie
+        selectedWinnerIds = [];
+        
+        renderAll();
+        saveToStorage();
+        
+        return true;
+    }
+    
+    // ===================== RONDE VERWIJDEREN =====================
+    function deleteRound(roundIndex) {
+        if (confirm(`Verwijder ronde ${roundIndex + 1} van S${currentGame.sessionNumber}? Dit kan niet ongedaan gemaakt worden.`)) {
+            // Verwijder ronde en alle volgende rondes
+            const roundsToDelete = currentGame.rounds.slice(roundIndex);
+            currentGame.rounds = currentGame.rounds.slice(0, roundIndex);
+            
+            // Herbereken scores opnieuw vanaf het begin
+            for (let p of players) {
+                p.score = 0;
+            }
+            
+            for (let round of currentGame.rounds) {
+                for (let i = 0; i < players.length; i++) {
+                    players[i].score += round.roundPoints[i];
+                }
+            }
+            
+            addHistoryEntry(`🗑️ Ronde ${roundIndex + 1} van S${currentGame.sessionNumber} verwijderd`);
+            renderAll();
+            saveToStorage();
+        }
+    }
+    
+    // ===================== SPEL VERWIJDEREN UIT OVERZICHT =====================
+    function deleteCompletedGame(gameId) {
+        if (confirm("Verwijder deze speldag uit de historiek?")) {
+            completedGames = completedGames.filter(g => g.id !== gameId);
+            renderAll();
+            saveToStorage();
+            addHistoryEntry(`🗑️ Sessie verwijderd uit historiek`);
+        }
+    }
+    
+    // ===================== UI RENDEREN =====================
+    function renderReserveGrid() {
+        const container = document.getElementById('reserveGrid');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        for (let player of players) {
+            const card = document.createElement('div');
+            card.className = `reserve-card ${player.isReserve ? 'reserve' : 'active'}`;
+            card.onclick = () => toggleReserve(player.id);
+            card.innerHTML = `
+                <div class="reserve-name">${player.name}</div>
+                <div class="reserve-status">${player.isReserve ? '⛔ RESERVE' : '✅ ACTIEF'}</div>
+            `;
+            container.appendChild(card);
+        }
+    }
+    
+    function renderPlayers() {
+        const grid = document.getElementById('playersGrid');
+        if (!grid) return;
+        
+        grid.innerHTML = '';
+        for (let player of players) {
+            const card = document.createElement('div');
+            card.className = `player-card ${player.isReserve ? 'reserve' : ''}`;
+            
+            card.innerHTML = `
+                <div class="player-name">${player.name}</div>
+                <div class="player-score-small">${player.score}</div>
+            `;
+            
+            grid.appendChild(card);
+        }
+    }
+    
+    function renderWinnerSelector() {
+        const container = document.getElementById('winnerSelector');
+        if (!container) return;
+        
+        const activePlayers = players.filter(p => !p.isReserve);
+        
+        if (activePlayers.length === 0) {
+            container.innerHTML = '<div style="color:#aaa;">Geen actieve spelers</div>';
+            return;
+        }
+        
+        container.innerHTML = '';
+        for (let player of activePlayers) {
+            const btn = document.createElement('button');
+            btn.className = `winner-btn ${selectedWinnerIds.includes(player.id) ? 'selected' : ''}`;
+            btn.innerText = player.name;
+            btn.onclick = () => {
+                if (selectedWinnerIds.includes(player.id)) {
+                    selectedWinnerIds = selectedWinnerIds.filter(id => id !== player.id);
+                } else if (selectedWinnerIds.length < 2) {
+                    selectedWinnerIds.push(player.id);
+                } else {
+                    alert("Maximaal 2 winnaars mogelijk!");
+                    return;
+                }
+                renderWinnerSelector();
+            };
+            container.appendChild(btn);
+        }
+        
+        const info = document.createElement('div');
+        info.style.width = '100%';
+        info.style.fontSize = '0.65rem';
+        info.style.textAlign = 'center';
+        info.style.marginTop = '8px';
+        info.style.color = '#ffde9c';
+        info.innerText = `${selectedWinnerIds.length} winnaar(s) geselecteerd`;
+        container.appendChild(info);
+    }
+    
+    function renderCurrentGameDetail() {
+        const thead = document.getElementById('currentGameHeader');
+        const tbody = document.getElementById('currentGameBody');
+        const tfoot = document.getElementById('currentGameFooter');
+        
+        if (!currentGame) return;
+        
+        // Header met namen
+        thead.innerHTML = `
+            <tr>
+                <th>Ronde</th>
+                ${players.map(p => `<th>${p.name}</th>`).join('')}
+                <th></th>
+            </tr>
+        `;
+        
+        if (currentGame.rounds.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Geen rondes</td></tr>';
+            tfoot.innerHTML = '';
+            return;
+        }
+        
+        // Rondes - toon alleen punten van deze ronde (NIET cumulatief)
+        let bodyHtml = '';
+        for (let i = 0; i < currentGame.rounds.length; i++) {
+            const round = currentGame.rounds[i];
+            bodyHtml += `<tr>
+                <td class="round-number">R${round.roundNumber}</td>
+                ${round.roundPoints.map(points => `<td>${points}</td>`).join('')}
+                <td><button class="delete-round-btn" data-round="${i}">🗑️ Verwijder</button></td>
+            </tr>`;
+        }
+        tbody.innerHTML = bodyHtml;
+        
+        // Totaal rij
+        tfoot.innerHTML = `<tr class="total-row">
+            <td><strong>TOTAAL S${currentGame.sessionNumber}</strong></td>
+            ${players.map(p => `<td><strong>${p.score}</strong></td>`).join('')}
+            <td></td>
+        </tr>`;
+        
+        // Delete buttons
+        document.querySelectorAll('.delete-round-btn').forEach(btn => {
+            const roundIdx = parseInt(btn.dataset.round);
+            btn.onclick = () => deleteRound(roundIdx);
+        });
+    }
+    
+    function renderCompletedGames() {
+        const container = document.getElementById('sessionsList');
+        if (!container) return;
+        
+        if (completedGames.length === 0) {
+            container.innerHTML = '<div style="text-align:center; color:#aaa;">Geen afgesloten spellen</div>';
+            return;
+        }
+        
+        container.innerHTML = '';
+        for (let game of completedGames) {
+            const sessionDiv = document.createElement('div');
+            sessionDiv.className = 'session-item';
+            
+            const totalsHtml = game.totals.map((total, idx) => `
+                <div class="session-total">
+                    <div class="session-total-name">${game.playerNames[idx]}</div>
+                    <div class="session-total-score">${total}</div>
+                </div>
+            `).join('');
+            
+            sessionDiv.innerHTML = `
+                <div class="session-header">
+                    <span class="session-name">📅 S${game.sessionNumber}</span>
+                    <button class="delete-session" data-id="${game.id}">🗑️ Verwijder</button>
+                </div>
+                <div class="session-totals">
+                    ${totalsHtml}
+                </div>
+            `;
+            container.appendChild(sessionDiv);
+        }
+        
+        // Delete buttons
+        document.querySelectorAll('.delete-session').forEach(btn => {
+            const gameId = parseInt(btn.dataset.id);
+            btn.onclick = () => deleteCompletedGame(gameId);
+        });
+    }
+    
+    function renderGrandTotal() {
+        const container = document.getElementById('grandTotalScores');
+        if (!container) return;
+        
+        // Bereken totaal over alle spelers van alle sessies
+        const grandTotals = [0, 0, 0, 0, 0];
+        
+        // Huidig spel
+        for (let i = 0; i < players.length; i++) {
+            grandTotals[i] += players[i].score;
+        }
+        
+        // Afgesloten spellen
+        for (let game of completedGames) {
+            for (let i = 0; i < game.totals.length; i++) {
+                grandTotals[i] += game.totals[i];
+            }
+        }
+        
+        container.innerHTML = grandTotals.map((total, idx) => `
+            <div class="grand-total-item">
+                <div class="grand-total-name">${PLAYER_NAMES[idx]}</div>
+                <div class="grand-total-score">${total}</div>
+            </div>
+        `).join('');
+    }
+    
+    function toggleReserve(playerId) {
+        const player = players.find(p => p.id === playerId);
+        if (player) {
+            player.isReserve = !player.isReserve;
+            if (player.isReserve && selectedWinnerIds.includes(player.id)) {
+                selectedWinnerIds = selectedWinnerIds.filter(id => id !== player.id);
+            }
+            renderAll();
+            addHistoryEntry(`${player.name} is nu ${player.isReserve ? "🔴 RESERVE" : "🟢 actief"}`);
+            saveToStorage();
+        }
+    }
+    
+    function addHistoryEntry(message) {
+        const timestamp = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+        historyLog.unshift({ text: message, time: timestamp });
+        if (historyLog.length > 40) historyLog.pop();
+        renderHistory();
+        saveToStorage();
+    }
+    
+    function renderHistory() {
+        const container = document.getElementById('historyList');
+        if (!historyLog.length) {
+            container.innerHTML = '<div style="text-align:center; color:#aaa;">Geen acties</div>';
+            return;
+        }
+        container.innerHTML = historyLog.map(entry => `
+            <div class="history-entry">🕒 ${entry.time} — ${escapeHtml(entry.text)}</div>
+        `).join('');
+    }
+    
+    function clearActionHistory() {
+        if (confirm("Wis de actiegeschiedenis?")) {
+            historyLog = [];
+            renderHistory();
+            saveToStorage();
+        }
+    }
+    
+    function renderAll() {
+        renderReserveGrid();
+        renderPlayers();
+        renderWinnerSelector();
+        renderCurrentGameDetail();
+        renderCompletedGames();
+        renderGrandTotal();
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    function initPlayers() {
+        players = [];
+        for (let i = 0; i < PLAYER_NAMES.length; i++) {
+            players.push({
+                id: nextId++,
+                name: PLAYER_NAMES[i],
+                score: 0,
+                isReserve: false,
+                originalIndex: i
+            });
+        }
+    }
+    
+    // ===================== STARTUP =====================
+    function startApp() {
+        const loaded = loadFromStorage();
+        if (!loaded) {
+            initPlayers();
+            startNewGameSession();
+            addHistoryEntry("🃏 Old Men Play gestart — veel plezier!");
+        } else {
+            addHistoryEntry("🔄 App geopend — scores geladen");
+        }
+        
+        // Setup points buttons
+        const pointsBtns = document.querySelectorAll('.point-btn');
+        pointsBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                pointsBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedPoints = parseInt(btn.dataset.points);
+                document.getElementById('pointsInput').value = selectedPoints;
+            });
+        });
+        
+        const manualInput = document.getElementById('pointsInput');
+        manualInput.addEventListener('input', () => {
+            pointsBtns.forEach(b => b.classList.remove('selected'));
+            selectedPoints = parseInt(manualInput.value) || 0;
+        });
+        
+        renderAll();
+        
+        document.getElementById('submitRoundBtn').addEventListener('click', () => processRound());
+        document.getElementById('newGameBtn').addEventListener('click', () => startNewGameSession());
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => clearActionHistory());
+    }
+    
+    startApp();
+</script>
+</body>
+</html>
